@@ -1,0 +1,16 @@
+{
+  "name": "claude-hud",
+  "owner": { "name": "Nizaki" },
+  "plugins": [
+    {
+      "name": "token-cost",
+      "source": "./token-cost",
+      "description": "RPG-style status HUD above the prompt: activity, branch, MCPs, cost, context and rate-limit bars, cache hit"
+    },
+    {
+      "name": "pixel-stars",
+      "source": "./pixel-stars",
+      "description": "A night-sky look: twinkling retro pixel stars and random pixel shooting stars behind the desktop app"
+    }
+  ]
+}
