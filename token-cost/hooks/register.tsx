@@ -136,8 +136,8 @@ async function refreshWorld($: EngineInterface) {
 }
 
 // The mascot: a little pixel critter, eyes open while idle, busy while working.
-const CRITTER_IDLE = [' ▄▄▄▄▄ ', '█ ▀ ▀ █', '█▄▄▄▄▄█', ' ▀   ▀ ']
-const CRITTER_BUSY = [' ▄▄▄▄▄ ', '█ ▬ ▬ █', '█▄▄▄▄▄█', '▀     ▀']
+const CRITTER_IDLE = [' ▐▛███▜▌ ', '▝▜█████▛▘', '  ▘▘ ▝▝  ', '         ']
+const CRITTER_BUSY = [' ▐▛███▜▌ ', '▝▜█████▛▘', '  ▝▝ ▘▘  ', '         ']
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -185,15 +185,15 @@ export const register: Register = on => {
       const tip = RAMP[Math.max(0, filled - 1)] ?? RAMP[0]
 
       return (
-        <Text key={label} wrap="truncate-end">
-          <Text dimColor>{label.padEnd(8)}</Text>
-          <Text dimColor>[</Text>
-          {RAMP.map((c, i) => (i < filled ? <Text color={c}>█</Text> : <Text dimColor>░</Text>))}
-          <Text dimColor>]</Text>
-          <Text bold color={filled > 0 ? tip : undefined}>
+        <Text mono key={label} wrap="truncate-end">
+          <Text mono dimColor>{label.padEnd(8)}</Text>
+          <Text mono dimColor>[</Text>
+          {RAMP.map((c, i) => (i < filled ? <Text mono color={c}>█</Text> : <Text mono dimColor>░</Text>))}
+          <Text mono dimColor>]</Text>
+          <Text mono bold color={filled > 0 ? tip : undefined}>
             {percent === null ? '   —' : `${String(Math.round(p)).padStart(3)}%`}
           </Text>
-          <Text dimColor> {tail}</Text>
+          <Text mono dimColor> {tail}</Text>
         </Text>
       )
     }
@@ -204,45 +204,45 @@ export const register: Register = on => {
 
     return (
       <Box borderStyle="round" borderColor="#6d5bd0" paddingX={1} flexDirection="row">
-        <Box flexDirection="column" width={8} flexShrink={0}>
+        <Box flexDirection="column" width={11} flexShrink={0}>
           {critter.map((row, i) => (
-            <Text key={`c${i}`} color="#e8875f">{row}</Text>
+            <Text mono key={`c${i}`} color="#e8875f">{row}</Text>
           ))}
         </Box>
         <Box flexDirection="column" width={30} flexShrink={0}>
-          <Text wrap="truncate-end" color={hd.isBusy ? '#93c5fd' : undefined}>
+          <Text mono wrap="truncate-end" color={hd.isBusy ? '#93c5fd' : undefined}>
             💬 {clip(hd.activity, 26)}
           </Text>
-          <Text wrap="truncate-end">
-            <Text color="#86efac">🌿 {hd.branch ? clip(hd.branch, 14) : 'no repo'}{hd.isDirty ? '*' : ''}</Text>
-            <Text dimColor> · </Text>
-            <Text>🔌 {hd.mcps} MCPs</Text>
+          <Text mono wrap="truncate-end">
+            <Text mono color="#86efac">🌿 {hd.branch ? clip(hd.branch, 14) : 'no repo'}{hd.isDirty ? '*' : ''}</Text>
+            <Text mono dimColor> · </Text>
+            <Text mono>🔌 {hd.mcps} MCPs</Text>
           </Text>
-          <Text wrap="truncate-end">
-            <Text bold color="#fbbf24">💰 {usd(s.usd)}</Text>
-            <Text dimColor> ({t.requests} req)</Text>
+          <Text mono wrap="truncate-end">
+            <Text mono bold color="#fbbf24">💰 {usd(s.usd)}</Text>
+            <Text mono dimColor> ({t.requests} req)</Text>
           </Text>
-          <Text wrap="truncate-end" dimColor>
+          <Text mono wrap="truncate-end" dimColor>
             in {fmt(allIn)} · out {fmt(t.output)}
           </Text>
         </Box>
         <Box flexDirection="column" width={2} flexShrink={0}>
           {[0, 1, 2, 3].map(i => (
-            <Text key={`sep${i}`} color="#6d5bd0">│</Text>
+            <Text mono key={`sep${i}`} color="#6d5bd0">│</Text>
           ))}
         </Box>
         <Box flexDirection="column" flexGrow={1}>
           {bar('Context', s.contextWindow > 0 ? s.contextPercent : null, fmt(s.contextTokens))}
           {bar('5h Lim', five ? five.percentUsed : null, five ? resetIn(five.resetsAt, now).trim() : '')}
           {bar('7d Lim', seven ? seven.percentUsed : null, seven ? resetIn(seven.resetsAt, now).trim() : '')}
-          <Text wrap="truncate-end">
-            <Text color="#facc15">⚡ </Text>
-            <Text dimColor>Cache Hit </Text>
-            <Text bold color={cacheHit >= 70 ? '#34d399' : cacheHit >= 40 ? '#facc15' : '#f87171'}>
+          <Text mono wrap="truncate-end">
+            <Text mono color="#facc15">⚡ </Text>
+            <Text mono dimColor>Cache Hit </Text>
+            <Text mono bold color={cacheHit >= 70 ? '#34d399' : cacheHit >= 40 ? '#facc15' : '#f87171'}>
               {allIn > 0 ? `${cacheHit}%` : '—'}
             </Text>
             {others.map(l => (
-              <Text key={l.kind} dimColor>
+              <Text mono key={l.kind} dimColor>
                 {'  '}
                 {limitLabel(l.kind)} {Math.round(l.percentUsed)}%
               </Text>

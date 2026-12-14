@@ -1,1 +1,1 @@
-{ "name": "token-cost", "version": "0.1.0", "description": "Pane showing this session's tokens and estimated cost in real time", "types": "./types/index.d.ts" }
+{ "name": "token-cost", "version": "0.1.0", "description": "RPG-style status HUD above the prompt: activity, branch, MCPs, cost, context and rate-limit bars, cache hit", "author": { "name": "Nizaki" }, "types": "./types/index.d.ts" }
