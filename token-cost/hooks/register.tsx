@@ -135,10 +135,6 @@ async function refreshWorld($: EngineInterface) {
   await update($, hud, old => ({ ...old, branch, isDirty, mcps }))
 }
 
-// The mascot: a little pixel critter, eyes open while idle, busy while working.
-const CRITTER_IDLE = [' ▐▛███▜▌ ', '▝▜█████▛▘', '  ▘▘ ▝▝  ', '         ']
-const CRITTER_BUSY = [' ▐▛███▜▌ ', '▝▜█████▛▘', '  ▝▝ ▘▘  ', '         ']
-
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'token-cost', description: 'Open the token cost pane (details)' })
@@ -166,7 +162,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // The band above the prompt: a status window, the critter and the session
+  // The band above the prompt: a status window, the session
   // on the left, a bar each for context and the rate-limit windows on the right.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
@@ -177,20 +173,37 @@ export const register: Register = on => {
     const now = await $.clock.now()
     const allIn = t.input + t.cacheRead + t.cacheWrite
     const cacheHit = allIn > 0 ? Math.round((t.cacheRead / allIn) * 100) : 0
-    const critter = e.props.isWorking || hd.isBusy ? CRITTER_BUSY : CRITTER_IDLE
+
+    // Two equal halves across the band's width: the border and padding take 4
+    // cells, the divider 3; each bar fills what its half has left after the
+    // label (8), brackets (2), percent (4) and tail (8).
+    const inner = Math.max(40, (e.props.bodyColumns ?? 80) - 4)
+    const half = Math.floor((inner - 3) / 2)
+    const cells = Math.max(8, Math.min(60, half - 22))
 
     const bar = (label: string, percent: number | null, tail: string) => {
       const p = percent ?? 0
-      const filled = Math.min(CELLS, Math.round((Math.max(0, p) / 100) * CELLS))
-      const tip = RAMP[Math.max(0, filled - 1)] ?? RAMP[0]
+      const filled = Math.min(cells, Math.round((Math.max(0, p) / 100) * cells))
+      // Each cell's color from its place along the ramp, merged into runs.
+      const runs: { color: string; n: number }[] = []
+      for (let i = 0; i < filled; i++) {
+        const color = RAMP[Math.min(CELLS - 1, Math.floor((i / cells) * CELLS))] ?? '#34d399'
+        const last = runs[runs.length - 1]
+        if (last && last.color === color) last.n += 1
+        else runs.push({ color, n: 1 })
+      }
+      const tip = runs[runs.length - 1]?.color
 
       return (
         <Text mono key={label} wrap="truncate-end">
           <Text mono dimColor>{label.padEnd(8)}</Text>
           <Text mono dimColor>[</Text>
-          {RAMP.map((c, i) => (i < filled ? <Text mono color={c}>█</Text> : <Text mono dimColor>░</Text>))}
+          {runs.map((r, i) => (
+            <Text mono key={`r${i}`} color={r.color}>{'█'.repeat(r.n)}</Text>
+          ))}
+          <Text mono dimColor>{'░'.repeat(cells - filled)}</Text>
           <Text mono dimColor>]</Text>
-          <Text mono bold color={filled > 0 ? tip : undefined}>
+          <Text mono bold color={tip}>
             {percent === null ? '   —' : `${String(Math.round(p)).padStart(3)}%`}
           </Text>
           <Text mono dimColor> {tail}</Text>
@@ -204,17 +217,12 @@ export const register: Register = on => {
 
     return (
       <Box borderStyle="round" borderColor="#6d5bd0" paddingX={1} flexDirection="row">
-        <Box flexDirection="column" width={11} flexShrink={0}>
-          {critter.map((row, i) => (
-            <Text mono key={`c${i}`} color="#e8875f">{row}</Text>
-          ))}
-        </Box>
-        <Box flexDirection="column" width={30} flexShrink={0}>
+        <Box flexDirection="column" width={half} flexShrink={0}>
           <Text mono wrap="truncate-end" color={hd.isBusy ? '#93c5fd' : undefined}>
-            💬 {clip(hd.activity, 26)}
+            💬 {clip(hd.activity, half - 4)}
           </Text>
           <Text mono wrap="truncate-end">
-            <Text mono color="#86efac">🌿 {hd.branch ? clip(hd.branch, 14) : 'no repo'}{hd.isDirty ? '*' : ''}</Text>
+            <Text mono color="#86efac">🌿 {hd.branch ? clip(hd.branch, Math.max(8, half - 20)) : 'no repo'}{hd.isDirty ? '*' : ''}</Text>
             <Text mono dimColor> · </Text>
             <Text mono>🔌 {hd.mcps} MCPs</Text>
           </Text>
@@ -226,12 +234,12 @@ export const register: Register = on => {
             in {fmt(allIn)} · out {fmt(t.output)}
           </Text>
         </Box>
-        <Box flexDirection="column" width={2} flexShrink={0}>
+        <Box flexDirection="column" width={3} flexShrink={0}>
           {[0, 1, 2, 3].map(i => (
-            <Text mono key={`sep${i}`} color="#6d5bd0">│</Text>
+            <Text mono key={`sep${i}`} color="#6d5bd0">{' │ '}</Text>
           ))}
         </Box>
-        <Box flexDirection="column" flexGrow={1}>
+        <Box flexDirection="column" width={half} flexShrink={0}>
           {bar('Context', s.contextWindow > 0 ? s.contextPercent : null, fmt(s.contextTokens))}
           {bar('5h Lim', five ? five.percentUsed : null, five ? resetIn(five.resetsAt, now).trim() : '')}
           {bar('7d Lim', seven ? seven.percentUsed : null, seven ? resetIn(seven.resetsAt, now).trim() : '')}
