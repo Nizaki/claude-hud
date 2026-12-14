@@ -6,6 +6,10 @@ import { makeColors } from './make-colors.js'
 // The sky: built once, as a constant string.
 // ---------------------------------------------------------------------------
 
+// The sky's main color and the app's page color are one, so while a switched-to
+// session's scene loads, the flat page under it already looks like the sky.
+const NIGHT = '#080b1e'
+
 const W = 1600
 const H = 1000
 const PX = 4 // one "pixel" of the retro grid, in viewBox units
@@ -145,7 +149,7 @@ const SCENE =
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">` +
   `<style>${STYLE}</style>` +
   `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">` +
-  `<stop offset="0" stop-color="#05071a"/><stop offset="0.55" stop-color="#0c1033"/><stop offset="1" stop-color="#231a4d"/>` +
+  `<stop offset="0" stop-color="${NIGHT}"/><stop offset="0.6" stop-color="#0b0f2a"/><stop offset="1" stop-color="#181541"/>` +
   `</linearGradient></defs>` +
   `<rect width="${W}" height="${H}" fill="url(#sky)"/>` +
   buildStars() +
@@ -163,7 +167,7 @@ const { theme, problems } = makeColors({
   dark: {
     gray: {
       anchors: {
-        'surface-0': '#080b1e',
+        'surface-0': NIGHT,
         'surface-1': '#0f1430',
         'surface-2': '#141a3a',
         'surface-3': '#1a2145',
@@ -195,6 +199,8 @@ export const register: Register = on => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={SCENE} alt="A night sky of twinkling pixel stars" isInteractive />
+    // Drawn as a plain image, not an interactive frame: it loads faster when
+    // the person switches sessions, and its CSS animation still runs.
+    return <Svg source={SCENE} alt="A night sky of twinkling pixel stars" />
   })
 }
